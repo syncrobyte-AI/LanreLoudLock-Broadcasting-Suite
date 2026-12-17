@@ -1,0 +1,23 @@
+{
+  "name": "Church Livestream",
+  "mode": 2,
+  "eqFreq": [80.0, 250.0, 1000.0, 3500.0, 8000.0],
+  "eqGain": [0.0, -2.0, 1.0, 2.0, 1.5],
+  "eqQ": [0.707, 0.707, 1.0, 1.0, 0.707],
+  "compThreshold": [-22.0, -18.0, -16.0],
+  "compRatio": [2.0, 2.5, 3.0],
+  "compAttack": [25.0, 15.0, 8.0],
+  "compRelease": [200.0, 120.0, 80.0],
+  "compMakeup": [2.0, 3.0, 2.0],
+  "deesserThreshold": -22.0,
+  "deesserAmount": 0.4,
+  "gateThreshold": -48.0,
+  "gateDepth": -24.0,
+  "nrAmount": 0.35,
+  "duckThreshold": -32.0,
+  "duckDepth": -10.0,
+  "satDrive": 1.5,
+  "satMix": 0.15,
+  "stereoWidth": 1.15,
+  "limitCeiling": -2.0
+}

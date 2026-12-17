@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lanre LoudLock v4 - Broadcast Loudness Console</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand">
+                <span class="logo-accent">L</span>
+                <h1>LANRE LOUDLOCK <span class="version">v4.0</span></h1>
+            </div>
+            <div class="preset-section">
+                <label for="preset-select">PRESET:</label>
+                <select id="preset-select">
+                    <!-- Factory Presets filled dynamically -->
+                </select>
+                <button id="btn-save-preset" class="btn btn-secondary">SAVE</button>
+                <button id="btn-export-presets" class="btn btn-secondary">EXPORT</button>
+            </div>
+            <div class="header-controls">
+                <button id="btn-bypass" class="btn-bypass">BYPASS</button>
+                <button id="btn-panic" class="btn-panic">PANIC SAFE</button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="console-grid">
+            
+            <!-- COLUMN 1: COMPLIANCE & METERING -->
+            <section class="console-card metering-panel">
+                <h3 class="panel-title">COMPLIANCE & METERING</h3>
+                <div class="meter-columns">
+                    <!-- LUFS METERS -->
+                    <div class="meter-group">
+                        <span class="meter-label">LUFS</span>
+                        <div class="meter-container">
+                            <canvas id="canvas-lufs-meter" width="80" height="340"></canvas>
+                        </div>
+                        <div class="numerical-readouts">
+                            <div class="readout"><span class="lbl">M:</span> <span id="val-momentary" class="val">-80.0</span></div>
+                            <div class="readout"><span class="lbl">S:</span> <span id="val-shortterm" class="val">-80.0</span></div>
+                            <div class="readout"><span class="lbl">I:</span> <span id="val-integrated" class="val">-80.0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- TRUE PEAK METERS -->
+                    <div class="meter-group">
+                        <span class="meter-label">PEAK (dBTP)</span>
+                        <div class="meter-container">
+                            <canvas id="canvas-peak-meter" width="60" height="340"></canvas>
+                        </div>
+                        <div class="numerical-readouts">
+                            <div class="readout"><span class="lbl">L:</span> <span id="val-peak-l" class="val">-80.0</span></div>
+                            <div class="readout"><span class="lbl">R:</span> <span id="val-peak-r" class="val">-80.0</span></div>
+                            <div class="readout"><span class="lbl">LRA:</span> <span id="val-lra" class="val">0.0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- GAIN REDUCTION METER -->
+                    <div class="meter-group">
+                        <span class="meter-label">GR (dB)</span>
+                        <div class="meter-container">
+                            <canvas id="canvas-gr-meter" width="40" height="340"></canvas>
+                        </div>
+                        <div class="numerical-readouts">
+                            <div class="readout"><span class="lbl">LIM:</span> <span id="val-lim-gr" class="val-gr">0.0</span></div>
+                            <div class="readout"><span class="lbl">NR:</span> <span id="val-nr-gr" class="val-gr">0.0</span></div>
+                            <div class="readout"><span class="lbl">DUCK:</span> <span id="val-duck-gr" class="val-gr">0.0</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COMPLIANCE LIGHT -->
+                <div class="compliance-box">
+                    <span class="status-title">BROADCAST COMPLIANCE</span>
+                    <div class="compliance-status">
+                        <div id="compliance-indicator" class="compliance-indicator state-good"></div>
+                        <span id="compliance-text" class="compliance-text">COMPLIANT</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMN 2: VISUALIZATION & AI ANALYZER -->
+            <section class="console-card visualization-panel">
+                <h3 class="panel-title">REAL-TIME VISUALIZATION</h3>
+                
+                <!-- SPECTROGRAM -->
+                <div class="visualizer-container spec-box">
+                    <span class="vis-label">REAL-TIME SPECTROGRAM</span>
+                    <canvas id="canvas-spectrogram" width="420" height="150"></canvas>
+                </div>
+
+                <!-- STEREO VECTOR SCOPE & AI -->
+                <div class="vis-split">
+                    <div class="vector-scope-box">
+                        <span class="vis-label">STEREO FIELD ANALYZER</span>
+                        <canvas id="canvas-vectorscope" width="180" height="150"></canvas>
+                    </div>
+                    
+                    <div class="ai-status-box">
+                        <span class="vis-label">INTELLIGENT AI CLASSIFIER</span>
+                        <div class="ai-class-display">
+                            <span id="ai-detected-class" class="detected-class">DETECTING...</span>
+                        </div>
+                        <div class="ai-features">
+                            <div class="feature-row"><span>ZCR:</span> <span id="feat-zcr">0.00</span></div>
+                            <div class="feature-row"><span>HF/LF:</span> <span id="feat-hflf">0.00</span></div>
+                            <div class="feature-row"><span>Crest:</span> <span id="feat-crest">1.00</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMN 3: TUNING & PARAMETERS -->
+            <section class="console-card control-panel">
+                <h3 class="panel-title">AUDIO ENGINE PARAMETERS</h3>
+                
+                <!-- MODE SELECTOR -->
+                <div class="param-row mode-selector-container">
+                    <span class="ctrl-label">PROCESSING MODE</span>
+                    <div class="mode-buttons">
+                        <button id="btn-mode-music" class="btn-mode">MUSIC</button>
+                        <button id="btn-mode-speech" class="btn-mode">SPEECH</button>
+                        <button id="btn-mode-auto" class="btn-mode active">AUTO (AI)</button>
+                    </div>
+                </div>
+
+                <div class="accordion-container">
+                    <!-- EQ CONTROLS -->
+                    <div class="control-group">
+                        <div class="group-header">5-BAND EQUALIZER</div>
+                        <div class="sliders-grid">
+                            <div class="slider-vertical">
+                                <span class="v-label">Sub</span>
+                                <input type="range" id="param-eq-gain-0" min="-12" max="12" step="0.5" value="0">
+                                <span id="lbl-eq-gain-0" class="v-val">0dB</span>
+                            </div>
+                            <div class="slider-vertical">
+                                <span class="v-label">Low</span>
+                                <input type="range" id="param-eq-gain-1" min="-12" max="12" step="0.5" value="0">
+                                <span id="lbl-eq-gain-1" class="v-val">0dB</span>
+                            </div>
+                            <div class="slider-vertical">
+                                <span class="v-label">Mid</span>
+                                <input type="range" id="param-eq-gain-2" min="-12" max="12" step="0.5" value="0">
+                                <span id="lbl-eq-gain-2" class="v-val">0dB</span>
+                            </div>
+                            <div class="slider-vertical">
+                                <span class="v-label">High</span>
+                                <input type="range" id="param-eq-gain-3" min="-12" max="12" step="0.5" value="0">
+                                <span id="lbl-eq-gain-3" class="v-val">0dB</span>
+                            </div>
+                            <div class="slider-vertical">
+                                <span class="v-label">Air</span>
+                                <input type="range" id="param-eq-gain-4" min="-12" max="12" step="0.5" value="0">
+                                <span id="lbl-eq-gain-4" class="v-val">0dB</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DYNAMICS (COMPRESSOR & LIMITER) -->
+                    <div class="control-group">
+                        <div class="group-header">DYNAMICS & LIMITING</div>
+                        <div class="control-row">
+                            <label for="param-limit-ceiling">Limiter Ceiling (dBTP)</label>
+                            <input type="range" id="param-limit-ceiling" min="-4.0" max="-2.0" step="0.1" value="-2.0">
+                            <span id="lbl-limit-ceiling" class="ctrl-val">-2.0 dBTP</span>
+                        </div>
+                        <div class="control-row">
+                            <label for="param-limit-release">Limiter Release (ms)</label>
+                            <input type="range" id="param-limit-release" min="20" max="300" step="5" value="80">
+                            <span id="lbl-limit-release" class="ctrl-val">80 ms</span>
+                        </div>
+                    </div>
+
+                    <!-- NOISE & PROTECTION -->
+                    <div class="control-group">
+                        <div class="group-header">NOISE & SIDECHAIN PROTECTION</div>
+                        <div class="control-row">
+                            <label for="param-nr-amount">Noise Reduction</label>
+                            <input type="range" id="param-nr-amount" min="0" max="1" step="0.05" value="0.5">
+                            <span id="lbl-nr-amount" class="ctrl-val">50%</span>
+                        </div>
+                        <div class="control-row">
+                            <label for="param-duck-depth">Sidechain Duck Depth</label>
+                            <input type="range" id="param-duck-depth" min="-24" max="0" step="1" value="-12">
+                            <span id="lbl-duck-depth" class="ctrl-val">-12 dB</span>
+                        </div>
+                        <div class="control-row">
+                            <label for="param-sat-drive">Harmonic Saturation</label>
+                            <input type="range" id="param-sat-drive" min="0" max="8" step="0.2" value="2.0">
+                            <span id="lbl-sat-drive" class="ctrl-val">2.0 dB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAST ACTION BUTTON -->
+                <button id="btn-broadcast-safe" class="btn-broadcast-safe">1-CLICK BROADCAST SAFE</button>
+            </section>
+        </main>
+
+        <!-- FOOTER / STATUS BAR -->
+        <footer class="app-footer">
+            <div class="status-item">
+                <span class="status-dot green"></span>
+                <span>ENGINE: <span id="status-engine-state">CONNECTED</span></span>
+            </div>
+            <div class="status-item">
+                <span>CPU: <span id="status-cpu">0.8%</span></span>
+            </div>
+            <div class="status-item">
+                <span>LATENCY: <span id="status-latency">1.3ms</span></span>
+            </div>
+            <div class="status-item">
+                <span>LOW LATENCY MODE: <span id="status-ll-mode">OFF</span></span>
+            </div>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
